@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz révision dev web</title>
+<meta name="claude:search" content="Quiz interactif de révision en développement web : 40 questions à choix multiples sur TypeScript, NPM, les Promises, les tableaux JavaScript, React, Next.js et Prisma. On choisit une réponse, la correction et l'explication s'affichent aussitôt, puis un score sur 100 est calculé avec un bilan par thème. Carte de quiz claire avec extraits de code colorés, comme un examen blanc ou une appli de flashcards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--card:light-dark(#fff,#0c3140);--mute:light-dark(#3f6170,#9fc4d2);--line:light-dark(#bcdbe5,#1f4c5d);--pink:#ff2e7e;--ok:light-dark(#08795b,#45d6a6);--okbg:light-dark(#dcf5ec,#0f3d35);--ko:light-dark(#c2154a,#ff7aa3);--kobg:light-dark(#fde3eb,#3d1427);--code:light-dark(#06222e,#021720);--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;line-height:1.1;margin:0}
+pre,.scroll{overflow-x:auto}
+code{overflow-wrap:anywhere;font:.88em var(--mono);background:light-dark(#e3f2f7,#123b4b);padding:1px 5px;border-radius:5px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:28px 0 18px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(30px,4vw,44px)}
+.top p{margin:8px 0 0;color:var(--mute);max-width:62ch}
+.score{display:flex;align-items:baseline;gap:6px}
+.score .big{font-size:clamp(44px,6vw,60px);color:var(--pink)}
+.score small{font-size:16px;color:var(--mute)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Révision examen — développement web</h1>
+      <p>40 questions à choix multiples : TypeScript, NPM, Promises, tableaux, React, Next.js et Prisma. Chaque bonne réponse vaut 2,5 points.</p>
+    </div>
+    <div class="score" aria-live="polite"><span class="big" id="sc">0</span><small>/ 100</small></div>
+  </div>
+</header>
+
+<style>
+.themes{display:flex;gap:8px;padding:4px 20px 16px;max-width:1240px;margin:0 auto}
+.chip{flex:none;display:flex;flex-direction:column;gap:6px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);text-align:left;min-height:44px}
+.chip b{font-weight:600;font-size:14px;white-space:nowrap}
+.chip.on{border-color:var(--ink)}
+.dots{display:flex;gap:4px;font-size:13px;color:var(--mute)}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.ko{background:var(--ko)}
+</style>
+<nav class="themes scroll" id="nav" aria-label="Thèmes du quiz"></nav>
+
+<style>
+.card{background:var(--card);border-radius:20px;overflow:hidden;margin-bottom:40px}
+.bar{height:6px;background:var(--line)}
+.bar div{height:100%;width:0;background:var(--pink);transition:width .3s}
+.grid{display:grid;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.codecol{background:var(--code);color:#e3f4fa;padding:22px 24px}
+.tag{margin:0 0 14px;font-size:14px;color:#9fd0e0}
+.codecol pre{margin:0;font:14px/1.6 var(--mono);max-height:72vh;overflow:auto}
+.k{color:#ff86b4}.s{color:#9be8c8}.c{color:#7f9fae;font-style:italic}
+.qcol{padding:24px clamp(18px,3vw,36px) 28px;display:flex;flex-direction:column;gap:16px}
+.count{margin:0;font-size:14px;color:var(--mute)}
+.qcol h2{font-size:clamp(22px,2.4vw,28px);line-height:1.25}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:transparent;min-height:48px;transition:border-color .15s}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt .l{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:600;background:var(--line)}
+.opt>span:last-child{padding-top:2px}
+.opt pre{margin:0;padding-top:3px;font:13.5px/1.5 var(--mono);white-space:pre-wrap}
+.opt:disabled{cursor:default;color:inherit}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .l{background:var(--ok);color:var(--card)}
+.opt.ko{border-color:var(--ko);background:var(--kobg)}.opt.ko .l{background:var(--ko);color:var(--card)}
+.opt.dim{opacity:.55}
+.fb{padding:14px 16px;border-radius:12px;background:var(--bg)}
+.fb b{display:block;margin-bottom:4px}.fb.ok b{color:var(--ok)}.fb.ko b{color:var(--ko)}
+.fb p{margin:0}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:auto;padding-top:4px}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:2px solid var(--ink);background:transparent;font-weight:600}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.35;cursor:default}
+.hint{margin:0;font-size:13px;color:var(--mute)}
+</style>
+<main class="wrap">
+  <div class="card" id="quiz">
+    <div class="bar"><div id="prog"></div></div>
+    <div class="grid">
+      <section class="codecol" aria-label="Code de la question">
+        <p class="tag" id="theme"></p>
+        <pre id="code"></pre>
+      </section>
+      <section class="qcol">
+        <p class="count" id="count"></p>
+        <h2 id="prompt"></h2>
+        <div class="opts" id="opts"></div>
+        <div id="fb" aria-live="polite"></div>
+        <div class="nav">
+          <button class="btn" id="prev">Précédente</button>
+          <button class="btn main" id="next">Suivante</button>
+        </div>
+        <p class="hint">Raccourcis : touches 1 à 4 pour répondre, flèches ← → pour changer de question.</p>
+      </section>
+    </div>
+  </div>
+
+<style>
+.res{padding:28px clamp(18px,3vw,36px) 32px;display:grid;gap:28px}
+.res h2{font-size:24px;margin-bottom:12px}
+.res .big{font-size:clamp(64px,10vw,104px);line-height:1}
+.res #msg{margin:10px 0 0;font-size:17px;max-width:60ch}
+.rows{display:grid;gap:8px;max-width:760px}
+.row{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:15px}
+.track{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.track div{height:100%;background:var(--ink)}
+.track div.full{background:var(--ok)}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.miss{display:grid;gap:12px}
+.miss article{border:2px solid var(--line);border-radius:14px;padding:14px 16px}
+.miss h3{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--mute)}
+.miss .q{margin:0 0 8px;font-weight:600}
+.miss p{margin:4px 0}
+.miss .ko{color:var(--ko)}.miss .ok{color:var(--ok)}
+.miss pre{margin:4px 0;font:13px/1.5 var(--mono);white-space:pre-wrap;background:var(--bg);padding:8px 10px;border-radius:8px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+</style>
+  <div class="card" id="res" hidden>
+    <div class="res">
+      <div>
+        <p class="count">Ton résultat</p>
+        <div class="score"><span class="big" id="rsc"></span><small>/ 100</small></div>
+        <p id="msg"></p>
+      </div>
+      <div>
+        <h2>Par thème</h2>
+        <div class="rows" id="rows"></div>
+      </div>
+      <div>
+        <h2 id="mtitle">À revoir</h2>
+        <div class="miss" id="miss"></div>
+      </div>
+      <div class="acts">
+        <button class="btn main" id="redo">Refaire mes erreurs</button>
+        <button class="btn" id="reset">Tout recommencer</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+{
+// ===== Données du quiz : 10 thèmes, 4 questions par thème =====
+// p = énoncé, o = choix, a = index de la bonne réponse, e = explication
+// c = choix affichés comme du code, f = garder l'ordre des choix
+// Le texte entre § § est affiché comme du code
+const S = [
+{
+  n: "TypeScript",
+  t: "TypeScript : génériques et contraintes",
+  code: `function afficherPropriete<T>(objet: T, propriete: keyof T) {
+    return objet[propriete];
+}
+
+const utilisateur = {
+    nom: "Ahmed",
+    age: 21
+};
+
+const resultat = afficherPropriete(utilisateur, "nom");`,
+  q: [
+    { p: `Quel est le rôle de §T§ dans cette fonction ?`,
+      o: [`Une variable qui contient la valeur de l'objet passé en argument.`,
+          `Un type générique, déduit à partir de l'argument fourni à l'appel.`,
+          `Un raccourci pour le type §any§ : il désactive la vérification.`,
+          `Un type fixe qu'on doit obligatoirement écrire entre §< >§ à chaque appel.`],
+      a: 1,
+      e: `§T§ est un paramètre de type. À l'appel, TypeScript le déduit de l'argument : avec §utilisateur§, §T§ devient §{ nom: string; age: number }§. Contrairement à §any§, la vérification de types est conservée.` },
+    { p: `Pourquoi utilise-t-on §keyof T§ plutôt que §string§ ?`,
+      o: [`Pour limiter §propriete§ aux clés qui existent vraiment dans §T§.`,
+          `Pour accepter n'importe quelle chaîne de caractères.`,
+          `Parce que §string§ est interdit comme type de paramètre.`,
+          `Pour convertir automatiquement la clé en nombre.`],
+      a: 0,
+      e: `§keyof T§ donne l'union des clés de l'objet : ici §"nom" | "age"§. Avec §string§, on pourrait demander une propriété qui n'existe pas, sans erreur à la compilation.` },
+    { p: `Lequel de ces appels provoque une erreur de compilation ?`, c: true,
+      o: [`afficherPropriete(utilisateur, "age");`,
+          `afficherPropriete(utilisateur, "nom");`,
+          `afficherPropriete(utilisateur, "adresse");`,
+          `afficherPropriete({ adresse: "Rue A" }, "adresse");`],
+      a: 2,
+      e: `§"adresse"§ ne fait pas partie de §"nom" | "age"§ : TypeScript refuse l'argument. Par contre, l'appel avec §{ adresse: "Rue A" }§ est valide, car §T§ devient alors le type de ce nouvel objet.` },
+    { p: `Quel type TypeScript déduit-il pour §resultat§ ?`, f: true,
+      o: [`§string§`, `§number§`, `§string | number§`, `§any§`],
+      a: 2,
+      e: `Le type de retour est §T[keyof T]§, c'est-à-dire le type de n'importe quelle propriété : §string | number§. TypeScript ne retient pas que la clé est précisément §"nom"§, car §propriete§ est typé §keyof T§. Pour obtenir §string§, il faudrait un deuxième générique : §<T, K extends keyof T>(objet: T, propriete: K): T[K]§. Attention : le corrigé fourni indiquait §string§, c'est inexact.` }
+  ]
+},
+{
+  n: "NPM",
+  t: "NPM : scripts et dépendances",
+  code: `// package.json
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "start": "node serveur.js"
+  },
+  "dependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "vite": "^6.0.0"
+  }
+}
+
+// Dans le terminal
+npm run build`,
+  q: [
+    { p: `Quelles commandes seront exécutées, et dans quel ordre ?`,
+      o: [`§vite build§, puis §tsc§`,
+          `§tsc§ et §vite build§ en même temps`,
+          `§tsc§, puis §vite build§`,
+          `§vite§, puis §vite build§`],
+      a: 2,
+      e: `Le script §build§ vaut §tsc && vite build§. Les commandes s'exécutent de gauche à droite : §tsc§ vérifie et compile le TypeScript, puis §vite build§ produit la version finale.` },
+    { p: `Si §tsc§ détecte une erreur TypeScript, §vite build§ sera-t-il exécuté ?`,
+      o: [`Oui, §&&§ lance toujours les deux commandes.`,
+          `Oui, mais seulement en mode développement.`,
+          `Non : §&&§ lance la deuxième commande seulement si la première réussit.`,
+          `Ça dépend de la version de Vite installée.`],
+      a: 2,
+      e: `En cas d'erreur, §tsc§ se termine avec un code de sortie différent de 0. L'opérateur §&&§ arrête alors la chaîne : §vite build§ n'est pas lancé et le build échoue.` },
+    { p: `Pourquoi TypeScript et Vite sont-ils dans §devDependencies§ ?`,
+      o: [`Parce qu'ils servent à développer et compiler le projet, pas à faire fonctionner l'application finale.`,
+          `Parce qu'ils sont plus lourds que React.`,
+          `Parce que §npm install§ ne les installe jamais.`,
+          `Parce que npm refuse de les placer dans §dependencies§.`],
+      a: 0,
+      e: `Le résultat de §vite build§ contient le code de React, mais ni §tsc§ ni Vite. §dependencies§ regroupe ce qui est nécessaire à l'exécution. À noter : §npm install§ installe aussi les §devDependencies§ par défaut. Le placement dépend toujours du rôle réel du paquet.` },
+    { p: `Quelle est la différence entre §npm run dev§ et §npm run start§ ici ?`,
+      o: [`Aucune, les deux lancent Vite.`,
+          `§dev§ compile le projet ; §start§ lance le serveur Vite.`,
+          `§start§ ne fonctionne qu'après §npm run build§.`,
+          `§dev§ lance le serveur de développement Vite ; §start§ exécute §serveur.js§ avec Node.js.`],
+      a: 3,
+      e: `§npm run§ exécute le script du même nom dans §package.json§ : §dev§ → §vite§, §start§ → §node serveur.js§. Petit plus : §start§ peut aussi s'écrire §npm start§, sans §run§.` }
+  ]
+},
+{
+  n: "Promises",
+  t: "JavaScript asynchrone : chaîne de Promises",
+  code: `console.log("A");
+
+Promise.resolve(5)
+    .then(valeur => {
+        console.log("B", valeur);
+        return valeur * 2;
+    })
+    .then(valeur => {
+        console.log("C", valeur);
+        throw new Error("Erreur");
+    })
+    .catch(erreur => {
+        console.log("D", erreur.message);
+        return 10;
+    })
+    .then(valeur => {
+        console.log("E", valeur);
+    });
+
+console.log("F");`,
+  q: [
+    { p: `Quel est l'ordre exact des affichages ?`, c: true,
+      o: [`A, B 5, C 10, D Erreur, E 10, F`,
+          `A, F, B 5, C 10, D Erreur, E 10`,
+          `A, F, B 5, C 10, E 10`,
+          `A, B 5, F, C 10, D Erreur, E 10`],
+      a: 1,
+      e: `Le code synchrone s'exécute d'abord : §A§ puis §F§. Les callbacks des §then§ et du §catch§ sont des microtâches, exécutées ensuite dans l'ordre de la chaîne : §B 5§, §C 10§, §D Erreur§, §E 10§.` },
+    { p: `Quelle valeur est transmise au deuxième §then§ ?`, f: true,
+      o: [`§5§`, `§10§`, `§20§`, `§undefined§`],
+      a: 1,
+      e: `Le premier §then§ reçoit §5§ et retourne §valeur * 2§, soit §10§. La valeur retournée devient l'entrée du §then§ suivant.` },
+    { p: `Pourquoi le dernier §then§ est-il exécuté malgré l'erreur ?`,
+      o: [`Parce qu'un §then§ s'exécute toujours, même si la Promise est rejetée.`,
+          `Parce que §throw§ est ignoré à l'intérieur d'une Promise.`,
+          `Parce que le §catch§ a récupéré l'erreur et retourné une valeur : la Promise redevient tenue (fulfilled).`,
+          `Parce que le dernier §then§ est synchrone.`],
+      a: 2,
+      e: `Le §throw§ rejette la Promise, donc la chaîne saute jusqu'au §catch§. Comme le §catch§ retourne une valeur normale (§10§), la Promise qu'il produit est tenue et la chaîne continue avec le §then§ suivant.` },
+    { p: `Que se passe-t-il si on supprime §return 10§ dans le §catch§ ?`,
+      o: [`Le dernier affichage devient §E undefined§.`,
+          `Le dernier affichage reste §E 10§.`,
+          `Le dernier §then§ n'est plus exécuté.`,
+          `Une erreur non gérée apparaît dans la console.`],
+      a: 0,
+      e: `Une fonction sans §return§ retourne implicitement §undefined§. Le §catch§ réussit quand même, donc le dernier §then§ s'exécute et affiche §E undefined§.` }
+  ]
+},
+{
+  n: "Tableaux",
+  t: "Tableaux : références et méthodes",
+  code: `const produits = [
+    { nom: "Clavier", prix: 50 },
+    { nom: "Souris", prix: 25 },
+    { nom: "Écran", prix: 200 }
+];
+
+const resultat = produits
+    .filter(p => p.prix >= 50)
+    .map(p => {
+        p.prix += 10;
+        return p.nom;
+    });
+
+console.log(resultat);
+console.log(produits);`,
+  q: [
+    { p: `Qu'affiche le premier §console.log§ ?`, c: true,
+      o: [`["Clavier", "Souris", "Écran"]`,
+          `["Écran"]`,
+          `["Clavier", "Écran"]`,
+          `[{ nom: "Clavier", prix: 60 }, { nom: "Écran", prix: 210 }]`],
+      a: 2,
+      e: `§filter§ garde les produits dont le prix est supérieur ou égal à 50 : Clavier (50, égal) et Écran (200). Ensuite, §map§ retourne seulement §p.nom§.` },
+    { p: `Est-ce que §filter()§ modifie le tableau original ?`,
+      o: [`Oui, il retire du tableau les éléments qui ne respectent pas la condition.`,
+          `Non, il crée un nouveau tableau.`,
+          `Non, et il crée aussi une copie de chaque objet.`,
+          `Oui, mais seulement si le tableau est déclaré avec §let§.`],
+      a: 1,
+      e: `§filter§ retourne un nouveau tableau et laisse §produits§ intact. Mais attention : ce nouveau tableau contient les mêmes objets (mêmes références), pas des copies.` },
+    { p: `Après l'exécution, §produits§ contient-il encore les prix initiaux ?`,
+      o: [`Oui, car §filter()§ a travaillé sur un nouveau tableau.`,
+          `Non : tous les prix augmentent de 10, y compris celui de la Souris.`,
+          `Oui, car §map()§ ne modifie jamais les objets.`,
+          `Non : Clavier passe à 60 et Écran à 210, car les objets sont partagés par référence.`],
+      a: 3,
+      e: `Les objets du tableau filtré sont les mêmes que ceux de §produits§. §p.prix += 10§ modifie donc les originaux. La Souris n'est pas touchée, car §filter§ l'a écartée avant le §map§. Résultat : Clavier 60, Souris 25, Écran 210.` },
+    { p: `Quelle est la différence entre §[...produits]§ et §produits.map(p => ({ ...p }))§ ?`,
+      o: [`Aucune : les deux copient le tableau et ses objets.`,
+          `§[...produits]§ crée un nouveau tableau mais partage les objets ; la version avec §map§ copie aussi chaque objet.`,
+          `§[...produits]§ retourne la même référence que §produits§.`,
+          `La version avec §map§ modifie le tableau original.`],
+      a: 1,
+      e: `§[...produits]§ est une copie superficielle : nouveau tableau, mêmes objets. §produits.map(p => ({ ...p }))§ crée un nouvel objet pour chaque produit. Cette copie ne descend que d'un niveau : un objet imbriqué resterait partagé.` }
+  ]
+},
+{
+  n: "useState",
+  t: "React : mises à jour d'état",
+  code: `function Compteur() {
+    const [compteur, setCompteur] = useState(0);
+
+    function incrementer() {
+        setCompteur(compteur + 1);
+        setCompteur(compteur + 1);
+        setCompteur(compteur + 1);
+    }
+
+    return (
+        <>
+            <p>{compteur}</p>
+            <button onClick={incrementer}>
+                Ajouter
+            </button>
+        </>
+    );
+}`,
+  q: [
+    { p: `Si §compteur§ vaut 0 avant le clic, quelle valeur est affichée après un clic ?`, f: true,
+      o: [`§0§`, `§1§`, `§2§`, `§3§`],
+      a: 1,
+      e: `Les trois appels font §setCompteur(0 + 1)§. React les traite ensemble, puis refait un seul rendu : §compteur§ vaut 1.` },
+    { p: `Pourquoi les trois appels ne donnent-ils pas +3 ?`,
+      o: [`Parce que React ignore les appels qui suivent le premier.`,
+          `Parce que §useState§ ne peut être appelé qu'une seule fois par fonction.`,
+          `Parce que les trois appels utilisent la même valeur §compteur§ du rendu actuel : chacun demande §setCompteur(1)§.`,
+          `Parce que React exécute les appels dans le désordre.`],
+      a: 2,
+      e: `§compteur§ est une constante pour toute la durée du rendu. Appeler §setCompteur§ ne la change pas tout de suite : elle vaut 0 pour les trois appels.` },
+    { p: `Quelle version de §incrementer§ augmente le compteur de 3 à chaque clic ?`, c: true,
+      o: [`setCompteur(c => compteur + 1);
+setCompteur(c => compteur + 1);
+setCompteur(c => compteur + 1);`,
+          `setCompteur(c => c + 1);
+setCompteur(c => c + 1);
+setCompteur(c => c + 1);`,
+          `compteur = compteur + 3;`,
+          `setCompteur(compteur++);
+setCompteur(compteur++);
+setCompteur(compteur++);`],
+      a: 1,
+      e: `Avec la mise à jour fonctionnelle, React passe à chaque appel la valeur la plus récente : 0 → 1 → 2 → 3. Si la fonction ignore §c§ et utilise §compteur§, on retombe sur le même problème. §compteur = ...§ et §compteur++§ provoquent une erreur, car §compteur§ est une constante. (Ici, §setCompteur(compteur + 3)§ marcherait aussi, mais la question vise la mise à jour fonctionnelle.)` },
+    { p: `Quelle différence y a-t-il entre §setCompteur(compteur + 1)§ et §setCompteur(c => c + 1)§ ?`,
+      o: [`Aucune, elles sont équivalentes dans tous les cas.`,
+          `La première est asynchrone, la seconde est synchrone.`,
+          `La première utilise la valeur capturée au rendu actuel ; la seconde reçoit la valeur la plus récente au moment où React traite la mise à jour.`,
+          `La seconde est plus rapide, mais donne toujours le même résultat.`],
+      a: 2,
+      e: `Privilégie la mise à jour fonctionnelle chaque fois que la nouvelle valeur dépend de l'ancienne : elle reste juste même si plusieurs mises à jour s'enchaînent.` }
+  ]
+},
+{
+  n: "useEffect",
+  t: "useEffect : dépendances et nettoyage",
+  code: `function Horloge() {
+    const [secondes, setSecondes] = useState(0);
+
+    useEffect(() => {
+        const id = setInterval(() => {
+            setSecondes(secondes + 1);
+        }, 1000);
+
+        return () => clearInterval(id);
+    }, []);
+
+    return <p>{secondes}</p>;
+}`,
+  q: [
+    { p: `Pourquoi ce composant ne compte-t-il pas correctement les secondes ?`,
+      o: [`Parce que §setInterval§ ne fonctionne pas dans un composant React.`,
+          `Parce que §clearInterval§ est appelé après chaque seconde.`,
+          `Parce que l'effet ne s'exécute qu'au montage, et que le callback garde §secondes = 0§ : l'affichage reste bloqué à 1.`,
+          `Parce que le délai de 1000 ms est trop court.`],
+      a: 2,
+      e: `Avec §[]§, l'effet s'exécute une seule fois. L'intervalle créé à ce moment-là utilise toujours la valeur de §secondes§ du premier rendu.` },
+    { p: `Quel est le problème avec la valeur de §secondes§ utilisée dans le callback ?`,
+      o: [`Elle vaut §undefined§.`,
+          `C'est une valeur figée par la fermeture (closure) : le callback garde la valeur du premier rendu, 0.`,
+          `React la remet à 0 à chaque rendu.`,
+          `Elle est partagée entre tous les composants §Horloge§.`],
+      a: 1,
+      e: `Le callback « capture » §secondes§ au moment où il est créé. Chaque seconde, il demande donc §setSecondes(0 + 1)§ : la valeur passe à 1 et n'en bouge plus.` },
+    { p: `Quelle correction conserve le tableau de dépendances vide ?`,
+      o: [`Ajouter §secondes§ dans le tableau de dépendances.`,
+          `Supprimer §return () => clearInterval(id)§.`,
+          `Remplacer §setInterval§ par §setTimeout§.`,
+          `Écrire §setSecondes(s => s + 1)§ dans le callback.`],
+      a: 3,
+      e: `La mise à jour fonctionnelle reçoit toujours la dernière valeur de l'état : la fermeture figée n'est plus un problème. Ajouter §[secondes]§ fonctionnerait, mais ne respecte pas la consigne et recrée l'intervalle à chaque seconde.` },
+    { p: `Quel est le rôle du §return§ dans le §useEffect§ ?`,
+      o: [`Il renvoie la valeur de §secondes§ au composant.`,
+          `Il définit la fonction de nettoyage : React l'exécute avant de relancer l'effet et au démontage. Ici, elle arrête l'intervalle.`,
+          `Il empêche l'effet de s'exécuter une deuxième fois.`,
+          `Il est obligatoire dans tout §useEffect§.`],
+      a: 1,
+      e: `Sans nettoyage, l'intervalle continuerait après le démontage du composant (fuite). En développement avec StrictMode, React monte, démonte puis remonte le composant : le nettoyage évite d'avoir deux intervalles.` }
+  ]
+},
+{
+  n: "JSX",
+  t: "JSX : rendu conditionnel et événements",
+  code: `function Profil({ utilisateur }) {
+    return (
+        <div>
+            {utilisateur && (
+                <h2>Bienvenue {utilisateur.nom}</h2>
+            )}
+
+            {utilisateur.admin
+                ? <button onClick={supprimer}>Supprimer</button>
+                : <p>Accès limité</p>
+            }
+        </div>
+    );
+}`,
+  q: [
+    { p: `Quelle erreur se produit si §utilisateur§ vaut §null§ ?`,
+      o: [`Aucune : le composant affiche une §div§ vide.`,
+          `Le titre « Bienvenue null » s'affiche.`,
+          `Une erreur de compilation JSX.`,
+          `Une TypeError à l'exécution : impossible de lire §admin§ sur §null§.`],
+      a: 3,
+      e: `§utilisateur.admin§ essaie de lire une propriété sur §null§ : « Cannot read properties of null (reading 'admin') ». Le composant plante.` },
+    { p: `Pourquoi le premier rendu conditionnel ne protège-t-il pas le deuxième ?`,
+      o: [`Parce que chaque expression §{...}§ est évaluée séparément : la condition ne protège que son propre bloc.`,
+          `Parce que §&&§ ne fonctionne pas en JSX.`,
+          `Parce que le ternaire est évalué avant le §&&§.`,
+          `Parce que React évalue les expressions de bas en haut.`],
+      a: 0,
+      e: `§utilisateur && (...)§ évite seulement d'afficher le §h2§. L'expression suivante est évaluée de toute façon, même si la première a donné §null§.` },
+    { p: `Quelle correction permet au composant de fonctionner quand §utilisateur§ vaut §null§ ?`,
+      o: [`Remplacer §utilisateur &&§ par §utilisateur ||§.`,
+          `Ajouter un retour anticipé au début : §if (!utilisateur) { return <p>Aucun utilisateur connecté.</p>; }§`,
+          `Placer le ternaire avant le §h2§.`,
+          `Entourer le contenu d'une deuxième §div§.`],
+      a: 1,
+      e: `Avec le retour anticipé, la suite de la fonction ne s'exécute que si §utilisateur§ existe. Le §h2§ n'a alors plus besoin du §&&§. Autre option : le chaînage optionnel §utilisateur?.admin§.` },
+    { p: `Quelle est la différence entre §onClick={supprimer}§ et §onClick={supprimer()}§ ?`,
+      o: [`Aucune différence.`,
+          `§{supprimer}§ exécute la fonction au rendu ; §{supprimer()}§ l'exécute au clic.`,
+          `§{supprimer}§ transmet la fonction, appelée au clic ; §{supprimer()}§ l'exécute tout de suite pendant le rendu et transmet sa valeur de retour.`,
+          `§{supprimer()}§ est obligatoire quand la fonction n'a pas de paramètre.`],
+      a: 2,
+      e: `On transmet une référence à la fonction, pas le résultat de son appel. Pour passer un argument, on utilise une fonction fléchée : §onClick={() => supprimer(id)}§.` }
+  ]
+},
+{
+  n: "Rendu React",
+  t: "Mécanique React : cycle de rendu",
+  code: `function Parent() {
+    const [nom, setNom] = useState("Ahmed");
+
+    console.log("Rendu Parent");
+
+    return (
+        <>
+            <button onClick={() => setNom("Marc")}>
+                Changer le nom
+            </button>
+
+            <Enfant nom="Ali" />
+        </>
+    );
+}
+
+function Enfant({ nom }) {
+    console.log("Rendu Enfant");
+
+    return <p>{nom}</p>;
+}`,
+  q: [
+    { p: `Qu'affiche la page avant le clic ?`,
+      o: [`Seulement le texte « Ahmed »`,
+          `Le bouton « Changer le nom » et le texte « Ahmed »`,
+          `Le bouton « Changer le nom » et le texte « Ali »`,
+          `Le bouton « Changer le nom » et le texte « Marc »`],
+      a: 2,
+      e: `L'état §nom§ du parent n'est affiché nulle part : §Enfant§ reçoit toujours §nom="Ali"§, écrit en dur. La console affiche « Rendu Parent » puis « Rendu Enfant ». Attention : le corrigé fourni répondait « Ahmed », c'est une erreur.` },
+    { p: `Que se passe-t-il au niveau des rendus après le clic ?`,
+      o: [`Rien : aucun texte affiché ne change, donc React ne refait aucun rendu.`,
+          `Seul §Enfant§ est rendu à nouveau.`,
+          `Seul §Parent§ est rendu à nouveau.`,
+          `§Parent§ est rendu à nouveau, puis §Enfant§ : la console affiche « Rendu Parent » puis « Rendu Enfant ».`],
+      a: 3,
+      e: `§setNom("Marc")§ change l'état du parent, ce qui déclenche son rendu, puis celui de ses enfants. Aux clics suivants, l'état vaut déjà « Marc » : React évite alors en général le rendu, car la valeur est identique.` },
+    { p: `Pourquoi §Enfant§ est-il réexécuté même si sa prop §nom§ ne change pas ?`,
+      o: [`Parce que React compare mal les chaînes de caractères.`,
+          `Parce que la prop §nom§ passe de « Ali » à « Marc ».`,
+          `Parce que §console.log§ force un nouveau rendu.`,
+          `Parce que, par défaut, quand un parent est rendu, ses enfants le sont aussi, que leurs props changent ou non.`],
+      a: 3,
+      e: `React ne compare pas les props avant de rendre un enfant, sauf si on l'enveloppe avec §React.memo(Enfant)§. Dans ce cas, l'enfant serait sauté tant que §nom§ reste « Ali ».` },
+    { p: `Quelle est la différence entre le DOM virtuel et le DOM réel dans cette situation ?`,
+      o: [`Le DOM virtuel est la page affichée ; le DOM réel est une copie en mémoire.`,
+          `React remplace tout le DOM réel à chaque rendu.`,
+          `Le DOM virtuel est la description de l'interface produite à chaque rendu ; React la compare à la précédente et ne touche au DOM réel que là où quelque chose change.`,
+          `Le DOM virtuel n'existe qu'en mode développement.`],
+      a: 2,
+      e: `Après le clic, les deux composants sont réexécutés, mais la nouvelle description est identique à l'ancienne (bouton + « Ali »). React ne modifie donc rien dans la page du navigateur.` }
+  ]
+},
+{
+  n: "Next.js",
+  t: "Next.js : Server et Client Components",
+  code: `// app/page.tsx
+import Bouton from "./Bouton";
+
+export default async function Page() {
+    const reponse = await fetch("https://exemple.com/api");
+    const donnees = await reponse.json();
+
+    return (
+        <main>
+            <h1>{donnees.titre}</h1>
+            <Bouton titre={donnees.titre} />
+        </main>
+    );
+}
+
+// app/Bouton.tsx
+"use client";
+
+export default function Bouton({ titre }) {
+    return (
+        <button onClick={() => alert(titre)}>
+            Afficher le titre
+        </button>
+    );
+}`,
+  q: [
+    { p: `Pourquoi §Page§ peut-il utiliser §await§ directement ?`,
+      o: [`Parce que tous les composants React peuvent être §async§.`,
+          `Parce que §fetch§ est synchrone dans Next.js.`,
+          `Parce que c'est un Server Component (par défaut dans l'App Router) : il peut être §async§ et charger les données sur le serveur.`,
+          `Parce que le fichier porte l'extension §.tsx§.`],
+      a: 2,
+      e: `Dans l'App Router, les composants sont des Server Components par défaut. Un Server Component peut être §async§ ; un Client Component, non.` },
+    { p: `Pourquoi §Bouton§ utilise-t-il §"use client"§ ?`,
+      o: [`Pour s'exécuter uniquement sur le serveur.`,
+          `Parce qu'il reçoit une prop.`,
+          `Pour pouvoir utiliser §fetch§.`,
+          `Parce qu'il réagit à un clic (§onClick§) et appelle §alert§, ce qui nécessite le navigateur.`],
+      a: 3,
+      e: `Les gestionnaires d'événements, les hooks comme §useState§ et les API du navigateur (§alert§, §window§…) demandent un Client Component. §"use client"§ marque la frontière : ce fichier et ce qu'il importe sont envoyés au navigateur.` },
+    { p: `Un Server Component peut-il afficher un Client Component ?`,
+      o: [`Non, jamais.`,
+          `Oui : c'est exactement le cas ici avec §<Bouton titre={donnees.titre} />§.`,
+          `Oui, mais seulement si le Client Component n'a aucune prop.`,
+          `Seulement si §Page§ utilise aussi §"use client"§.`],
+      a: 1,
+      e: `C'est le modèle habituel : le serveur prépare la page et y insère des parties interactives. L'inverse est plus limité : un Client Component ne peut pas importer un Server Component, mais peut le recevoir par §children§.` },
+    { p: `Pourquoi est-il dangereux de transmettre un objet contenant une fonction comme prop à un Client Component ?`,
+      o: [`Parce que les props qui passent du serveur au client doivent être sérialisables, et qu'une fonction ordinaire ne l'est pas : Next.js lance une erreur.`,
+          `Parce que les fonctions ralentissent le rendu.`,
+          `Parce que le navigateur pourrait modifier la fonction sur le serveur.`,
+          `Parce qu'un Client Component n'accepte aucune prop.`],
+      a: 0,
+      e: `Les props sont converties en données pour voyager du serveur au navigateur (texte, nombres, objets simples, tableaux…). Une fonction ne peut pas être convertie ainsi. Exception : les Server Actions, marquées §"use server"§.` }
+  ]
+},
+{
+  n: "Prisma",
+  t: "Prisma : opérations et relations",
+  code: `model Auteur {
+  id      Int     @id @default(autoincrement())
+  nom     String
+  livres  Livre[]
+}
+
+model Livre {
+  id       Int    @id @default(autoincrement())
+  titre    String
+  auteurId Int
+  auteur   Auteur @relation(fields: [auteurId], references: [id])
+}
+
+// Requête exécutée
+const auteur = await prisma.auteur.findUnique({
+    where: {
+        id: 1
+    }
+});`,
+  q: [
+    { p: `Cette requête retourne-t-elle automatiquement les livres de l'auteur ?`,
+      o: [`Oui, Prisma charge toujours les relations.`,
+          `Non : elle retourne seulement les champs de l'auteur (§id§, §nom§).`,
+          `Oui, mais seulement son premier livre.`,
+          `Non : elle lance une erreur, car la relation n'est pas chargée.`],
+      a: 1,
+      e: `Par défaut, Prisma ne charge que les champs simples du modèle. Les relations comme §livres§ doivent être demandées explicitement.` },
+    { p: `Quelle requête récupère l'auteur avec ses livres ?`, c: true,
+      o: [`prisma.auteur.findUnique({
+    where: { id: 1, livres: true }
+});`,
+          `prisma.auteur.findUnique({
+    where: { id: 1 },
+    include: { livres: true }
+});`,
+          `prisma.auteur.findUnique({
+    where: { id: 1 },
+    join: "livres"
+});`,
+          `prisma.livre.findUnique({
+    where: { auteurId: 1 }
+});`],
+      a: 1,
+      e: `§include§ ajoute les relations demandées au résultat. Autre option : §select: { nom: true, livres: true }§ pour choisir précisément les champs. La dernière proposition échoue : §auteurId§ n'est pas unique, donc §findUnique§ le refuse.` },
+    { p: `Quelle est la différence entre §findUnique()§ et §findMany()§ ?`,
+      o: [`§findUnique§ retourne le premier résultat d'une liste ; §findMany§ retourne toute la table.`,
+          `§findUnique§ cherche un seul enregistrement par un champ unique (§@id§ ou §@unique§) et retourne un objet ou §null§ ; §findMany§ retourne un tableau, parfois vide.`,
+          `Aucune, §findMany§ est seulement plus lent.`,
+          `§findUnique§ ne fonctionne que sur le champ §id§.`],
+      a: 1,
+      e: `Pour obtenir le premier résultat d'une recherche sur un champ non unique, on utilise §findFirst§. §findUnique§ fonctionne aussi avec un champ §@unique§, pas seulement §@id§.` },
+    { p: `Quel est le rôle de §auteurId§ dans le modèle §Livre§ ?`,
+      o: [`C'est l'identifiant unique du livre.`,
+          `C'est un champ calculé par Prisma, absent de la base de données.`,
+          `C'est la clé étrangère qui relie chaque livre à son auteur ; elle référence §Auteur.id§.`,
+          `C'est le nombre de livres écrits par l'auteur.`],
+      a: 2,
+      e: `§auteurId§ est une vraie colonne de la table §Livre§. Le champ §auteur§, lui, n'existe que dans Prisma Client : il permet d'accéder à l'objet §Auteur§ grâce à §@relation§.` }
+  ]
+}
+];
+
+// ===== Préparation =====
+// Liste à plat des 40 questions
+const Q = [];
+for (let si = 0; si < S.length; si++) {
+  for (let qi = 0; qi < S[si].q.length; qi++) {
+    const q = S[si].q[qi];
+    q.si = si;
+    q.qi = qi;
+    q.id = si + "-" + qi;
+    Q.push(q);
+  }
+}
+
+const CLE = "quiz-devweb-v1";
+const LETTRES = "ABCD";
+let etat = { rep: {}, i: 0, vue: "quiz" };
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+// Échapper le texte avant de l'insérer dans la page
+function esc(t) {
+  return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// Texte avec du code entre § §
+function txt(t) {
+  return esc(t).replace(/§([^§]+)§/g, "<code>$1</code>");
+}
+
+// Coloration simple : chaînes, commentaires, mots-clés
+function colorer(code) {
+  const motif = /("[^"\n]*")|(\/\/[^\n]*)|\b(function|return|const|let|await|async|export|default|import|from|throw|new|model)\b/g;
+  return esc(code).replace(motif, function (m, chaine, comm, mot) {
+    if (chaine) {
+      return '<span class="s">' + chaine + "</span>";
+    } else if (comm) {
+      return '<span class="c">' + comm + "</span>";
+    } else {
+      return '<span class="k">' + mot + "</span>";
+    }
+  });
+}
+
+// Petit calcul pour mélanger les choix toujours de la même façon
+function hache(t) {
+  let h = 7;
+  for (let i = 0; i < t.length; i++) {
+    h = (h * 31 + t.charCodeAt(i)) % 100003;
+  }
+  return h;
+}
+
+function ordre(q) {
+  const cles = [0, 1, 2, 3];
+  if (q.f) {
+    return cles;
+  }
+  cles.sort(function (x, y) {
+    return hache(x + "/" + q.id) - hache(y + "/" + q.id);
+  });
+  return cles;
+}
+
+function points(n) {
+  return String(n * 2.5).replace(".", ",");
+}
+
+function aRepondu(q) {
+  return etat.rep[q.id] !== undefined;
+}
+
+function nbBonnes(liste) {
+  let n = 0;
+  for (const q of liste) {
+    if (etat.rep[q.id] === q.a) {
+      n++;
+    }
+  }
+  return n;
+}
+
+function nbRepondues() {
+  let n = 0;
+  for (const q of Q) {
+    if (aRepondu(q)) {
+      n++;
+    }
+  }
+  return n;
+}
+
+function choixHtml(q, k) {
+  if (q.c) {
+    return "<pre>" + esc(q.o[k]) + "</pre>";
+  } else {
+    return "<span>" + txt(q.o[k]) + "</span>";
+  }
+}
+
+function sauver() {
+  try {
+    localStorage.setItem(CLE, JSON.stringify(etat));
+  } catch (e) {
+    // Stockage indisponible : on continue sans sauvegarde
+  }
+}
+
+// ===== Affichage =====
+function afficherNav() {
+  let html = "";
+  for (let si = 0; si < S.length; si++) {
+    let points3 = "";
+    for (const q of S[si].q) {
+      let cls = "";
+      if (aRepondu(q)) {
+        if (etat.rep[q.id] === q.a) {
+          cls = "ok";
+        } else {
+          cls = "ko";
+        }
+      }
+      points3 += '<i class="' + cls + '"></i>';
+    }
+    let on = "";
+    if (etat.vue === "quiz" && Q[etat.i].si === si) {
+      on = " on";
+    }
+    html += '<button class="chip' + on + '" data-s="' + si + '"><b>' + (si + 1) + ". " + esc(S[si].n) + '</b><span class="dots">' + points3 + "</span></button>";
+  }
+  let onRes = "";
+  if (etat.vue === "res") {
+    onRes = " on";
+  }
+  html += '<button class="chip' + onRes + '" data-s="res"><b>Résultat</b><span class="dots">' + nbRepondues() + " / " + Q.length + " répondues</span></button>";
+  $("nav").innerHTML = html;
+
+  const actif = $("nav").querySelector(".on");
+  if (actif) {
+    const nav = $("nav");
+    const gauche = actif.offsetLeft - nav.offsetLeft;
+    if (gauche < nav.scrollLeft || gauche + actif.offsetWidth > nav.scrollLeft + nav.clientWidth) {
+      nav.scrollLeft = gauche - 20;
+    }
+  }
+}
+
+function afficherQuiz() {
+  const q = Q[etat.i];
+  const s = S[q.si];
+  $("theme").textContent = "Question " + (q.si + 1) + " — " + s.t;
+  $("code").innerHTML = colorer(s.code);
+  $("count").textContent = "Partie " + LETTRES[q.qi] + " · question " + (etat.i + 1) + " sur " + Q.length;
+  $("prompt").innerHTML = txt(q.p);
+
+  const choisi = etat.rep[q.id];
+  const repondu = aRepondu(q);
+  const ord = ordre(q);
+  let html = "";
+  for (let pos = 0; pos < ord.length; pos++) {
+    const k = ord[pos];
+    let cls = "opt";
+    let dis = "";
+    if (repondu) {
+      dis = " disabled";
+      if (k === q.a) {
+        cls += " ok";
+      } else if (k === choisi) {
+        cls += " ko";
+      } else {
+        cls += " dim";
+      }
+    }
+    html += '<button class="' + cls + '" data-k="' + k + '"' + dis + '><span class="l">' + LETTRES[pos] + "</span>" + choixHtml(q, k) + "</button>";
+  }
+  $("opts").innerHTML = html;
+
+  if (repondu) {
+    if (choisi === q.a) {
+      $("fb").innerHTML = '<div class="fb ok"><b>Bonne réponse</b><p>' + txt(q.e) + "</p></div>";
+    } else {
+      $("fb").innerHTML = '<div class="fb ko"><b>Pas tout à fait : la bonne réponse est ' + LETTRES[ord.indexOf(q.a)] + "</b><p>" + txt(q.e) + "</p></div>";
+    }
+  } else {
+    $("fb").innerHTML = "";
+  }
+
+  $("prev").disabled = etat.i === 0;
+  if (etat.i === Q.length - 1) {
+    $("next").textContent = "Voir mon résultat";
+  } else {
+    $("next").textContent = "Suivante";
+  }
+}
+
+function afficherRes() {
+  const n = nbBonnes(Q);
+  const total = n * 2.5;
+  const sansRep = Q.length - nbRepondues();
+  $("rsc").textContent = points(n);
+
+  let msg = "";
+  if (total >= 90) {
+    msg = "Excellent : tu maîtrises presque tout. Relis quand même les pièges ci-dessous.";
+  } else if (total >= 70) {
+    msg = "Bien. Il reste quelques pièges à revoir avant l'examen.";
+  } else if (total >= 50) {
+    msg = "Tu comprends les bases, mais certains pièges te font encore trébucher.";
+  } else {
+    msg = "Il reste du travail : relis les explications ci-dessous, puis refais tes erreurs.";
+  }
+  if (sansRep === 1) {
+    msg += " (1 question sans réponse)";
+  } else if (sansRep > 1) {
+    msg += " (" + sansRep + " questions sans réponse)";
+  }
+  $("msg").textContent = msg;
+
+  // Barres par thème
+  let lignes = "";
+  for (const s of S) {
+    const b = nbBonnes(s.q);
+    let cls = "";
+    if (b === s.q.length) {
+      cls = ' class="full"';
+    }
+    lignes += '<div class="row"><span>' + esc(s.n) + '</span><div class="track"><div' + cls + ' style="width:' + (b / s.q.length * 100) + '%"></div></div><span>' + points(b) + " / 10</span></div>";
+  }
+  $("rows").innerHTML = lignes;
+
+  // Questions ratées ou sans réponse
+  let liste = "";
+  for (const q of Q) {
+    if (etat.rep[q.id] === q.a) {
+      continue;
+    }
+    let ta = "";
+    if (aRepondu(q)) {
+      ta = '<p class="ko">Ta réponse :</p>' + choixHtml(q, etat.rep[q.id]);
+    } else {
+      ta = '<p class="ko">Pas répondu</p>';
+    }
+    liste += "<article><h3>Question " + (q.si + 1) + LETTRES[q.qi] + " · " + esc(S[q.si].n) + '</h3><p class="q">' + txt(q.p) + "</p>" + ta + '<p class="ok">Bonne réponse :</p>' + choixHtml(q, q.a) + "<p>" + txt(q.e) + "</p></article>";
+  }
+  $("miss").innerHTML = liste;
+
+  if (liste === "") {
+    $("mtitle").textContent = "Aucune erreur, bravo !";
+    $("redo").hidden = true;
+  } else {
+    $("mtitle").textContent = "À revoir";
+    $("redo").hidden = false;
+  }
+}
+
+function afficher() {
+  afficherNav();
+  $("sc").textContent = points(nbBonnes(Q));
+  $("prog").style.width = (nbRepondues() / Q.length * 100) + "%";
+  if (etat.vue === "res") {
+    $("quiz").hidden = true;
+    $("res").hidden = false;
+    afficherRes();
+  } else {
+    $("res").hidden = true;
+    $("quiz").hidden = false;
+    afficherQuiz();
+  }
+}
+
+// Remonter en haut de la carte si elle est sortie de l'écran
+function remonter() {
+  let carte = $("quiz");
+  if (etat.vue === "res") {
+    carte = $("res");
+  }
+  if (carte.getBoundingClientRect().top < 0) {
+    carte.scrollIntoView({ block: "start" });
+  }
+}
+
+// ===== Actions =====
+function repondre(k) {
+  const q = Q[etat.i];
+  if (aRepondu(q)) {
+    return;
+  }
+  etat.rep[q.id] = k;
+  sauver();
+  afficher();
+  $("next").focus({ preventScroll: true });
+}
+
+function suivante() {
+  if (etat.i < Q.length - 1) {
+    etat.i++;
+  } else {
+    etat.vue = "res";
+  }
+  sauver();
+  afficher();
+  remonter();
+}
+
+function precedente() {
+  if (etat.i > 0) {
+    etat.i--;
+    sauver();
+    afficher();
+    remonter();
+  }
+}
+
+$("opts").addEventListener("click", function (ev) {
+  const b = ev.target.closest(".opt");
+  if (b && !b.disabled) {
+    repondre(Number(b.dataset.k));
+  }
+});
+
+$("next").addEventListener("click", suivante);
+$("prev").addEventListener("click", precedente);
+
+$("nav").addEventListener("click", function (ev) {
+  const b = ev.target.closest(".chip");
+  if (!b) {
+    return;
+  }
+  if (b.dataset.s === "res") {
+    etat.vue = "res";
+  } else {
+    const si = Number(b.dataset.s);
+    etat.vue = "quiz";
+    // Aller à la première question sans réponse du thème, sinon à la première
+    let cible = -1;
+    for (let i = 0; i < Q.length; i++) {
+      if (Q[i].si === si && !aRepondu(Q[i]) && cible === -1) {
+        cible = i;
+      }
+    }
+    if (cible === -1) {
+      cible = si * 4;
+    }
+    etat.i = cible;
+  }
+  sauver();
+  afficher();
+  remonter();
+});
+
+$("redo").addEventListener("click", function () {
+  // On efface seulement les mauvaises réponses
+  for (const q of Q) {
+    if (etat.rep[q.id] !== q.a) {
+      delete etat.rep[q.id];
+    }
+  }
+  let premiere = 0;
+  for (let i = Q.length - 1; i >= 0; i--) {
+    if (!aRepondu(Q[i])) {
+      premiere = i;
+    }
+  }
+  etat.i = premiere;
+  etat.vue = "quiz";
+  sauver();
+  afficher();
+  remonter();
+});
+
+$("reset").addEventListener("click", function () {
+  etat = { rep: {}, i: 0, vue: "quiz" };
+  sauver();
+  afficher();
+  remonter();
+});
+
+document.addEventListener("keydown", function (ev) {
+  if (etat.vue !== "quiz") {
+    return;
+  }
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) {
+    return;
+  }
+  const pos = ["1", "2", "3", "4"].indexOf(ev.key);
+  if (pos >= 0) {
+    repondre(ordre(Q[etat.i])[pos]);
+  } else if (ev.key === "ArrowRight") {
+    suivante();
+  } else if (ev.key === "ArrowLeft") {
+    precedente();
+  }
+});
+
+// ===== Démarrage : reprendre la progression si possible =====
+function demarrer(d) {
+  let x = null;
+  if (d && d.rep) {
+    x = d;
+  } else {
+    try {
+      x = JSON.parse(localStorage.getItem(CLE));
+    } catch (e) {
+      x = null;
+    }
+  }
+  if (x && x.rep && typeof x.i === "number" && x.i >= 0 && x.i < Q.length) {
+    let vue = "quiz";
+    if (x.vue === "res") {
+      vue = "res";
+    }
+    etat = { rep: x.rep, i: x.i, vue: vue };
+  }
+  afficher();
+}
+
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) {
+  hot.snapshot(function () {
+    return etat;
+  });
+}
+if (hot && hot.ready) {
+  hot.ready(demarrer);
+} else {
+  let donnees = {};
+  if (hot && hot.data) {
+    donnees = hot.data;
+  }
+  demarrer(donnees);
+}
+}
+</script>
+</body>
+</html>
